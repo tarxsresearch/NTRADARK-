@@ -25,10 +25,10 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android API 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -36,7 +36,14 @@ jobs:
           gradle-version: '8.9'
 
       - name: Find project folder
-        run: echo "DIR=$(dirname "$(find . -name settings.gradle.kts | head -n 1)")" >> "$GITHUB_ENV"
+        shell: bash
+        run: |
+          PROJECT_FILE="$(find . -name settings.gradle.kts -print -quit)"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "Could not find settings.gradle.kts"
+            exit 1
+          fi
+          echo "DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
       - name: Assemble debug APK
         working-directory: ${{ env.DIR }}
